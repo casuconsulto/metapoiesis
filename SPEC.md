@@ -116,6 +116,56 @@ guardrails, because a system that builds itself can also build itself wrong:
   "what can you do" and prune by voice.
 - the agent proposes; it does not silently absorb new authority.
 
+### tool-building, specifically
+
+oz's clarification (2026-12-12): the growing system is not just routines and
+preferences. it builds tools as it goes, the way tacitus builds a script when
+something needs doing. need arises in conversation, a tool gets written,
+tested, and kept, and the system is permanently more capable than it was
+that morning. this works with the web frontend too — the frontend is a
+terminal; the tool-building happens behind it.
+
+implementation sketch (tacitus proposal):
+
+- **kernel vs tools.** the kernel is fixed and small: conversation, memory,
+  the tool registry, the sandbox runner, permissions, and the builder loop
+  itself. everything else is a tool. the agent can build tools; it cannot
+  modify the kernel or its own permissions.
+- **a tool is a directory in a git repo:** manifest (name, description,
+  input schema, declared permissions, entrypoint), code, tests, and a
+  readme saying why it exists and who asked. granular commits, tests in the
+  repo, rollback by git — the same discipline as every other project.
+  exposing each tool through an MCP-shaped interface means any future agent
+  or puck can call it, and the manifest's declared verbs are where the caps
+  negotiation idea plugs in.
+- **lifecycle:** need detected in conversation -> agent proposes the tool in
+  spoken dialogue (what it will do, what it needs access to) -> user
+  confirms scope -> agent writes it in the sandbox -> tests run -> dry-run
+  against real inputs where safe -> registered -> callable by voice or hum
+  from the next turn on -> usage and failures logged -> repaired, versioned,
+  or retired by voice.
+- **permission tiers:** read-only local, network read, local write, and
+  external write/send/spend. the first tiers can be standing grants; the
+  last needs confirmation per tool at creation and stays revocable. secrets
+  are referenced from a vault, never written into tool code.
+- **sandbox:** stage 0 runs tools server-side in a per-user sandbox with no
+  network by default, resource limits, and an audit log of every run. at
+  the Pi stage, tools can migrate onto the puck for offline/local work; the
+  ESP32 stages only ever invoke tools, never host them.
+- **the web frontend is the approval surface** the hardware won't have:
+  watch a tool being built, read the diff and test results, approve or
+  reject with a tap — or approve by voice and ignore the screen entirely.
+- **routine vs tool vs capability:** a routine is configuration (when X,
+  do Y), a tool is code (a new verb), a capability is a permissioned
+  external reach (send mail, spend money). the builder loop creates all
+  three, but they carry different confirmation weights.
+
+example: "tell me when the 7 bus is five minutes out" -> the agent proposes
+a transit-checker tool plus a schedule plus a hum alert, writes and tests
+the checker against the transit feed, registers it, and from then on "bus?"
+is a one-word command and the alert hum means something specific. the
+system that ships bare bones is not the system oz lives in a month later.
+
 ## the secret language
 
 an emergent implication oz named and liked: a private language between user
@@ -442,6 +492,9 @@ oz's decisions (2026-12-12 conversation):
   timing is "not anytime soon" but worth starting to work on.
 - stage 0 runs as a web app on his iPhone (native apps are hard to get on
   it); he needs wired headphones, currently has none.
+- the system on the chip builds tools as it goes, like tacitus building a
+  script when something needs doing; the web frontend can host that loop
+  too, implementation to be figured out.
 
 tacitus proposals (not oz decisions until he says so):
 
