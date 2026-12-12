@@ -1,0 +1,449 @@
+# audio-hud — spec v0
+
+status: sketch / seed spec, written 2026-12-12 from a conversation with oz the same day.
+nothing here is built. no purchase is authorized by this document. prices are a
+2026-12-12 snapshot from checked product pages, before tax and shipping, and
+will rot; re-check before buying anything.
+
+working name only: "audio-hud" is a descriptive slug, not a chosen product name.
+
+## one line
+
+the audio equivalent of HUD sunglasses: a dumb puck on your body, an open ear,
+a cloud agent, and a system that grows by conversation instead of shipping as
+a fixed set of apps.
+
+## why
+
+oz is an audio-first person who thinks in sound, not sight. a visual HUD would
+be badass, but an audio one is more desirable to him. the same shape is also
+an accessibility tool: an audio-first interface that is native, not a screen
+reader bolted onto a visual system. a blind user gets announcements,
+conversation, and environmental cues through the same channel; signs and
+obstacles are out of scope for a mic-only device, and a camera is not smuggled
+in — adding one changes the whole device and would be its own decision.
+
+the standing objection: a phone plus earbuds already does most of this. the
+hardware only earns its existence through discipline — no screen, one button,
+open ear, always on the body, durable enough to forget about. the moment it
+becomes a phone remote, it is pointless.
+
+## principles
+
+1. **the puck is a terminal, not the computer.** audio in/out, button, network,
+   battery, identity. cognition lives in the cloud; perception migrates to the
+   edge over time (see compute split).
+2. **the system grows; the device doesn't.** it ships bare bones. the agent
+   builds the system up from what the user tells it they need, asking spoken
+   follow-up questions the way Gemini CLI pops up dialogues when it needs a
+   decision — except applied to the whole control surface. capabilities,
+   routines, and preferences accrete server-side. destroying the puck loses
+   hardware, not the system; a replacement re-pairs and everything learned is
+   still there.
+3. **audio-native, not a screen read aloud.** speech for content, short sonic
+   signatures for state (listening, thinking, done, error, ambient alert),
+   each a learnable motif. voice assistants talk too much because they
+   translate a visual interface; this one doesn't have to.
+4. **reflexes local, thought in the cloud.** wake word, voice activity,
+   hum/command classification, noise suppression, and echo cancellation belong
+   on-device as soon as hardware allows. LLM inference stays cloud.
+5. **ambient listening is gated, never a raw stream by default.** local
+   detectors (wake phrase, throat signal, sound events) decide when the cloud
+   pipe opens. a physical mute is required, not a software toggle.
+6. **the lexicon is the user's.** the secret language (below) is inspectable,
+   editable, exportable data. a secret language you can't take with you is
+   lock-in wearing a cooler outfit.
+7. **durable is core, not an accessory.** always on the body means dropped,
+   sat on, rained on, knocked off a bus seat. sealed puck, no screen to
+   crack, a button findable by touch. the case is part of the design from
+   stage 1, and can double as a heatsink at the Pi stage.
+
+## architecture
+
+four layers:
+
+```
+  body layer      headset (normal -> bone conduction), throat patch (later)
+       |          ambient mic hears the world; throat hears the user
+  puck            button, battery, cellular (SIM), audio codec, identity
+       |          ESP32-class first; Raspberry Pi-class eventually
+  cloud agent     speech recognition (until edge), LLM, tools, memory,
+       |          speech synthesis, capability/routine registry
+  growing system  capabilities, routines, preferences, and the secret
+                  language lexicon, all server-side and user-owned
+```
+
+every audio stream carries timestamps from capture, and the body-to-puck link
+is an abstraction from day one, so swapping cable for radio (or normal headset
+for bone conduction, or cloud transcription for edge) doesn't change what the
+layers above see. throat, ambient, and output streams stay in sync regardless
+of transport, because the throat signal gates the ambient mic.
+
+## interaction modes
+
+three doors in:
+
+- **button:** explicit prompt. press, speak, release or let voice-activity
+  detection end the turn. the unambiguous path; always available, including
+  when wake-word detection fails in noise.
+- **wake phrase:** passive local listening for a vocal prompt. the detector
+  runs on-device; audio before the wake phrase does not leave the puck.
+- **ambient:** the device takes in environmental audio and speaks up based on
+  what it hears (announcements, alarms, a name called, a bus arriving).
+  opt-in modes with explicit scope, local sound-event detection first, cloud
+  only on events. ambient results from stage 1 (closed-ear headphone) will be
+  pessimistic, not representative — don't kill the idea based on a test where
+  the hardware blocked the world it was supposed to hear.
+
+barge-in is required: the user can interrupt speech output mid-sentence, by
+button, wake phrase, or taught hum. local acknowledgment signatures play
+immediately on input so the device feels responsive while the cloud is still
+thinking.
+
+## the growing system
+
+the agent starts with a minimal kernel: conversation, memory, a small tool
+set, and the ability to ask clarifying questions. when the user asks for
+something the system can't do yet, the agent's job is to negotiate it into
+existence: ask what they need, propose a capability or routine, confirm scope
+and permissions, then register it server-side. the next time, it's just there.
+
+guardrails, because a system that builds itself can also build itself wrong:
+
+- new capabilities that act in the world (send, spend, delete, schedule) need
+  explicit confirmation at creation and stay revocable.
+- every capability is listed in a registry the user can inspect by asking
+  "what can you do" and prune by voice.
+- the agent proposes; it does not silently absorb new authority.
+
+## the secret language
+
+an emergent implication oz named and liked: a private language between user
+and agent, taught by the user and learned over time. it starts explicit —
+"this hum means dismiss that," "this pattern means log it and don't talk" —
+and compresses with use, the way shorthand develops between people who work
+together for years. with a throat patch, much of it can be non-speech:
+hums, clicks, throat sounds that read to bystanders as a guy humming quietly
+on the bus while commands are being issued.
+
+design rules:
+
+- meanings are proposed and confirmed, never silently inferred into action.
+  drift is the failure mode: one day a hum does something never taught.
+- there is a repair move: "no, that meant the other thing" re-teaches.
+- the lexicon is user-owned, inspectable, and exportable (principle 6).
+- classification of taught sounds is a tiny personalized model — ideal edge
+  inference: instant, offline, private. frequent commands get a local fast
+  path; open-ended speech takes the cloud slow path.
+
+this rhymes with the euthymia encoding idea: the player creates their own
+labels for an alphabet and verifies them through experiment rather than being
+handed a syntax. here, the language isn't shipped; it's negotiated into
+existence, and the negotiation is the product.
+
+## compute split
+
+tiers, in the order hardware can support them:
+
+- **microcontroller tier (ESP32-S3 class):** wake word, voice-activity
+  detection, noise suppression, echo cancellation, fixed-vocabulary command
+  recognition, taught-sound (hum) classification, sound-event detection.
+  Espressif's ESP-SR stack covers much of this; its MultiNet is a
+  fixed-vocabulary command recognizer, not general transcription.
+- **Pi-class tier:** streaming edge transcription (Moonshine / Vosk /
+  sherpa-onnx class models), local text-to-speech for signatures and short
+  replies, model-based audio processing (own-voice identification, speaker
+  separation, richer sound classification), and a degraded offline mode:
+  notes and taught commands still work with no signal.
+- **cloud tier:** LLM inference, long memory, tools, capability building.
+  stays cloud by decision, not by limitation.
+
+edge transcription changes what leaves the body: text instead of raw audio.
+ambient mode can transcribe locally and send only events or summaries. the
+throat patch makes it energy-feasible — the transcription model wakes when
+the user's larynx says they're speaking, instead of chewing audio all day.
+
+the mature puck is probably two processors: an ESP32 sentinel (wake, throat,
+button, hums; milliwatts) that wakes a Pi-class chip only for transcription
+and sessions. reflex chip and perception computer, each doing the job it's
+shaped for. a Pi idles at watts, boots slowly, corrupts SD cards when power
+is yanked, and is a fragile dev board; the end state is a compute module on
+a custom carrier with eMMC, proper power management, and integrated cellular.
+
+## connectivity and the data budget
+
+the SIM and always-on connection are load-bearing, but "always connected"
+means signaling and text, not a permanent audio stream. the math that
+matters: Opus at ~16 kbps is ~7 MB/hour one way. a two-hour-a-day
+conversational habit is roughly 400–600 MB/month of audio both ways. IoT SIM
+pricing is per-megabyte (Hologram-class plans run roughly $1/SIM/month plus
+a few cents per MB on global profiles, and much more per MB on some US
+profiles — verify the actual profile before buying a modem or SIM), so
+streaming raw audio over an IoT SIM can cost more per month than the
+inference. consequences:
+
+- codec bitrate is a budget decision, not just a quality one.
+- edge transcription is also a data-cost feature: text is nearly free.
+- Wi-Fi and phone tethering are legitimate transports for dogfooding; the
+  cellular path must prove itself on signaling, text, and short audio.
+- a prepaid low-data SIM (e.g. 500 MB over years) suits text/signaling only;
+  it is not an audio-streaming plan.
+
+## power, charging, durability
+
+- wireless trades breakage for charging, and charging is the sneakier
+  failure: a cable breaks once and you know it; three batteries means three
+  ways to be silently dead. charging is one ritual — a single dock or case
+  for puck, headset, and patch — with battery state spoken proactively
+  before it matters.
+- the wired input is not legacy; it's the lifeline. wireless dead, plug in,
+  you're back, charging while you use it.
+- the throat patch is the hardest piece to make wireless: tiny, sweaty,
+  needs constant contact, no room for a real battery. intermediate topology:
+  patch wired into the headset, headset wireless to the puck. fully
+  independent patch last, if battery physics cooperate.
+- oz owns a Creality Ender-3 V2, so early durable cases can be 3D-printed
+  and iterated at filament cost instead of bought.
+
+## privacy and safety
+
+- physical mute switch; visible/tactile listening state; wake-gated capture.
+- ambient mode scopes are explicit and time-boxed; bystander speech is not
+  retained by default. what is retained, and for how long, is a user setting
+  the agent can state on request.
+- the lexicon, routines, and memory are exportable and deletable.
+- no medical, navigation-safety, or obstacle-detection claims. it hears; it
+  does not see. accessibility framing stays honest about that line.
+
+## the ladder
+
+one variable at a time. each stage earns the next. the risky part was never
+the transducers — bone conduction and throat patches are buyable hardware.
+the unproven thing is the loop: does a bare-bones system that grows by
+conversation feel good to live in?
+
+### stage 0 — software dogfood, phone as puck (pre-deliverable)
+
+normal wired headset into the phone oz already owns; the phone is the puck,
+the network, and the battery. proves the conversation loop, the growing
+system, sonic signatures, and taught hum commands through a normal mic
+(not private, not noise-proof yet) for approximately the cost of a headset
+if one isn't already owned. this is validation, not the first deliverable.
+
+exit criteria: oz reaches for it unprompted for a week; the agent has built
+at least a few capabilities by negotiation; ambient mode's nag/help ratio is
+measured, knowing stage 0/1 hardware makes it pessimistic.
+
+### stage 1 — first hardware deliverable: wired puck, normal headset
+
+ESP32-S3-class puck with button, battery, durable (printed) case, cellular
+modem + SIM, wired normal mic/headphone. cloud transcription, cloud LLM,
+cloud speech. wake word and voice-activity detection on-device if the board
+supports it; button is the guaranteed path.
+
+this is the "how much money to start dogfooding the real thing" stage.
+integration honesty: an audio dev board plus a modem breakout plus power is
+a bench prototype in a printed box, not a product. antenna placement, modem
+power spikes browning out the ESP32, and audio codec wiring are the known
+time sinks; budget a spare board.
+
+exit criteria: a full day out of the house on cellular only, no phone
+involved; battery lasts the day; case survives being dropped and sat on.
+
+### stage 2 — bone conduction
+
+swap the normal headphone for one-sided bone conduction with mic. the ear
+opens; ambient mode becomes representative for the first time. nothing above
+the transducer layer changes.
+
+exit criteria: intelligibility in street/bus noise measured against stage 1;
+ambient mode re-judged on representative hardware.
+
+### stage 3 — throat patch, dual mic
+
+piezo patch at the throat (the input equivalent of bone conduction) plus
+the ambient mic. the throat signal gates everything: the system always
+knows whether a voice is oz's or a bystander's. non-speech commands become
+private and noise-proof; the secret language gets its real channel.
+
+known costs: throat-mic audio is muffled (mouth consonants are missing),
+whispering barely registers, placement/contact pressure/sweat matter, and a
+neck patch is socially visible. mitigation: single-user adaptation — the
+cloud side learns oz's specific throat-mic voice, which no mass-market
+product bothers to do. a jaw/temple bone-conduction mic in the headset frame
+is the less conspicuous, worse-contact middle option.
+
+exit criteria: own-voice gating false-accept/false-reject rates measured in
+real rooms; taught hum vocabulary works on a bus.
+
+### stage 4 — wireless topology
+
+architecture was wireless-first from the start; implementation goes wireless
+here. headset wireless to puck first (patch wired into headset), independent
+patch last. wireless latency is an acceptable tax: the cloud round trip
+dominates, and local acknowledgment signatures mask the rest. wired remains
+available as lifeline and charger.
+
+exit criteria: a week with no cable except charging; no silent-dead-battery
+failures; barge-in still feels instant.
+
+### stage 5 — Pi-class edge perception
+
+the puck grows a Raspberry Pi-class chip (sentinel ESP32 retained): edge
+streaming transcription, local speech for signatures/short replies,
+model-based audio processing, offline degraded mode. text, not audio,
+crosses the cellular link by default.
+
+exit criteria: a day of dogfooding with cellular data use measured in
+kilobytes-to-low-megabytes; transcription quality at the edge compared
+honestly against cloud; battery still lasts the day with the sentinel
+waking the Pi only for speech.
+
+## pricing
+
+checked on product pages 2026-12-12, US merchants, in stock unless noted,
+before tax and shipping. one representative option per category, not a
+shopping list to buy blind — compatibility caveats are part of the price.
+
+### stage 0 — phone as puck: $0–4
+
+a wired TRRS headset is the only purchase if one isn't already owned
+(Adafruit's cell-phone TRRS headset, $3.95, is the placeholder pick).
+everything else is software on the phone oz has.
+
+### stage 1 — wired puck, normal headset: $167.75 in parts
+
+| part | pick | price |
+|---|---|---|
+| ESP32-S3 audio board | Espressif ESP32-S3-KORVO-2 (DigiKey) | $50.00 |
+| LTE modem | DFRobot SIM7600G Cat-1 module (DigiKey) | $59.00 |
+| LTE antenna | SparkFun wide-band flex antenna | $9.95 |
+| battery | LiPo 3.7V 2500mAh (Adafruit) | $14.95 |
+| charger/power | Adafruit PowerBoost 1000C | $19.95 |
+| enclosure | Adafruit flanged weatherproof enclosure, IP65 | $9.95 |
+| wired headset | Adafruit TRRS earbuds with mic | $3.95 |
+| **total** | | **$167.75** |
+
+caveats that can move the total: the Korvo-2's 3.5mm jack is primarily
+playback, so the headset mic may need a TRRS breakout into a mic input; the
+PowerBoost's 1A may be marginal against SIM7600 transmit peaks (bulk
+capacitance or a beefier boost stage if it browns out); the enclosure fit
+is tight and the stack must be measured; confirm the carrier/IoT SIM plan
+accepts the modem's IMEI and bands (US LTE-FDD B2/B4/B5/B12/B13/B25/B26/B66;
+no B14/B71). printed case on the Ender-3 V2 can replace the bought
+enclosure at filament cost.
+
+realistic money-to-get-together for stage 1: **~$200–230**, allowing for
+tax, shipping from three merchants, interconnect cables, a SIM, and one
+spare/spoilage item. a Wi-Fi/tether-first variant that defers cellular
+drops the modem and antenna: $98.80 in parts, ~$120–140 realistic — and
+arguably the smarter first spend, since the loop is the unproven part and
+cellular is a known quantity that can be added once the loop earns it.
+
+recurring: SIM/data (see data budget — profile-dependent, potentially the
+dominant cost if streaming audio) plus cloud speech/LLM/TTS usage, which
+scales with conversation volume and is not priced here because provider
+choice is an open question.
+
+### stage 2 — bone conduction: +$134.95
+
+Shokz OpenComm2 2025 Upgrade, $134.95 sale / $159.95 list at shokz.com.
+wireless Bluetooth, boom mic, 16h talk; no wired Shokz option exists, so
+this stage quietly starts the wireless topology whether planned or not —
+note the ESP32-S3 has no Bluetooth Classic, so pairing this headset
+directly to an S3 puck is not a given; a Pi-class puck or a Bluetooth audio
+module may be forced earlier than stage 4. the UC variant with USB adapter
+is $169.95 sale and only matters for computer pairing.
+
+### stage 3 — throat patch: +$15–56
+
+two routes: a ready throat-microphone headset with 3.5mm plug
+(EarHugger, $56.00) or a piezo contact mic element (Patchwork Cables,
+$14.99, needs a preamp, disc size unstated — verify throat fit). budget
+the $56 route for a working reference, the $15 route for experiments;
+both may end up bought.
+
+### stage 4 — wireless topology: allowance, not checked
+
+no single product; charging dock/case, possible Bluetooth audio module,
+spare batteries. allowance $30–80, labeled an estimate. the bone
+conduction headset from stage 2 is already wireless, so this stage is
+mostly power and pairing discipline, not transducers.
+
+### stage 5 — Pi-class edge: +$288.90–398.80, with replacements
+
+| part | pick | price |
+|---|---|---|
+| computer | Raspberry Pi 5 8GB (PiShop.us) | $175.00 |
+| LTE HAT | Waveshare SIM7600G-H Cat-4 HAT (PiShop.us) | $84.95 |
+| battery/UPS | Waveshare 3S 5V/5A UPS module (PiShop.us) | $28.95 |
+| AI accelerator (optional) | Raspberry Pi AI Kit, Hailo 13T (Adafruit) | $109.90 |
+| **total with accelerator** | | **$398.80** |
+| **total without** | | **$288.90** |
+
+caveats: Pi 5 board only — add 27W USB-C PD supply, microSD, cooler, case;
+UPS needs 3x 18650 cells not included and is bulky; LTE HAT is Pi-5-sized
+and stacking it with the AI HAT needs mechanical/GPIO checking; the Hailo
+kit is optional because streaming transcription models run on Pi CPU.
+the cheap path, Raspberry Pi Zero 2 W at $17.25–19.00 list, was out of
+stock at all three merchants checked — if it returns, a Zero-based edge
+puck is a different, much cheaper stage 5 with weaker transcription.
+stage 5 replaces stage 1's puck parts rather than stacking on them, so
+gross ladder spend overstates the finished device's parts value.
+
+### whole ladder, gross
+
+buying every stage in sequence at these prices: roughly **$750–850** in
+parts before tax, shipping, data, and cloud usage — spread across five
+decision points, each of which can stop the ladder. the only money that
+has to exist to start dogfooding is stage 0's ~$0, or stage 1's ~$200.
+
+## decision log
+
+oz's decisions (2026-12-12 conversation):
+
+- audio HUD over visual HUD, because he thinks in sound, not sight.
+- dumb puck + SIM + always-on connection; inference cloud-based because edge
+  capacity on ESP32-class hardware won't carry it.
+- the AI builds the system up from what the user tells it; bare bones start.
+- button prompt, passive wake phrase, and ambient environmental listening
+  are all wanted modes.
+- accessibility for blind people is part of the framing.
+- durable case is a requirement.
+- ambient mic plus piezo throat patch for vocal commands.
+- secret language taught by the user, learned over time.
+- wireless is the ultimate goal and primary input, wired available, latency
+  tax acceptable, rechargeable battery pack envisioned — but the first
+  deliverable focuses on a wired design.
+- first deliverable: normal mic and normal headphone. bone conduction and
+  throat patch later.
+- edge inference developed over time for simple things: transcription at
+  the edge if possible, model-based audio processing; LLM stays cloud.
+- the puck eventually becomes Raspberry Pi-class.
+- spec and ladder pricing requested 2026-12-12; dogfooding is the goal,
+  timing is "not anytime soon" but worth starting to work on.
+
+tacitus proposals (not oz decisions until he says so):
+
+- stage 0 phone-as-puck validation before spending on stage 1 hardware.
+- sonic signatures as the state language; speech only for content.
+- lexicon governance: proposed-and-confirmed meanings, repair move,
+  exportable user-owned lexicon.
+- two-processor mature puck (ESP32 sentinel + Pi-class perception).
+- patch-wired-into-headset as the intermediate wireless topology.
+- single charging dock ritual; wired input as lifeline/charger.
+- data-budget framing: cellular for signaling/text/short audio; edge
+  transcription as a data-cost feature.
+- printed cases on the Ender-3 V2 for early durability iteration.
+
+open questions:
+
+- name. "audio-hud" is a slug, not a name.
+- which cloud agent/brain: tacitus, a fresh agent, or provider-agnostic?
+- cellular profile economics: which SIM plan actually applies in Austin,
+  and does a consumer data SIM beat IoT pricing for audio volumes?
+- modem choice and US band support; Cat-1 vs Cat-M (bandwidth vs power).
+- how much ambient retention, if any, oz actually wants.
+- accessibility: design with blind users, or personal device first?
+- does stage 1 need cellular at all to dogfood, or Wi-Fi/tether first with
+  the modem added once the loop proves itself?
