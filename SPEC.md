@@ -230,6 +230,24 @@ system, sonic signatures, and taught hum commands through a normal mic
 (not private, not noise-proof yet) for approximately the cost of a headset
 if one isn't already owned. this is validation, not the first deliverable.
 
+oz's phone is an iPhone and native apps are hard to get onto it, so stage 0
+is a web app (oz, 2026-12-12): HTTPS page / installable PWA, mic via
+getUserMedia, audio streamed to the server over websocket, speech and
+signatures back down. known iOS web limits, stated plainly: no true
+always-listening wake word in a browser, ambient mode is foreground-only,
+background/lock-screen audio is fragile (the la.playa probe showed the
+playback audio session surviving a short hidden window on oz's phone;
+longer lock is unproven), and the button becomes an on-screen push-to-talk
+unless the headset's inline button can be captured. stage 0 therefore
+proves the loop in push-to-talk form; wake phrase and ambient wait for
+real hardware. that is an acceptable trade: the loop is the unproven part.
+
+oz currently has no headphones at all, so stage 0's one purchase is wired
+headphones for the iPhone: either Lightning earbuds directly, or (better)
+a Lightning-to-3.5mm adapter plus a standard TRRS headset, because that
+same headset carries forward to the stage 1 puck instead of being
+stranded on the phone connector.
+
 exit criteria: oz reaches for it unprompted for a week; the agent has built
 at least a few capabilities by negotiation; ambient mode's nag/help ratio is
 measured, knowing stage 0/1 hardware makes it pessimistic.
@@ -422,6 +440,8 @@ oz's decisions (2026-12-12 conversation):
 - the puck eventually becomes Raspberry Pi-class.
 - spec and ladder pricing requested 2026-12-12; dogfooding is the goal,
   timing is "not anytime soon" but worth starting to work on.
+- stage 0 runs as a web app on his iPhone (native apps are hard to get on
+  it); he needs wired headphones, currently has none.
 
 tacitus proposals (not oz decisions until he says so):
 
