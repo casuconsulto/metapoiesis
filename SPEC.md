@@ -1,17 +1,38 @@
-# audio-hud — spec v0
+# metapoiesis — spec v0
 
-status: sketch / seed spec, written 2026-12-12 from a conversation with oz the same day.
+status: sketch / seed spec, written 2026-12-12 from a conversation with oz the same day;
+naming and model amended 2026-12-13 (formerly the descriptive slug "audio-hud").
 nothing here is built. no purchase is authorized by this document. prices are a
 2026-12-12 snapshot from checked product pages, before tax and shipping, and
 will rot; re-check before buying anything.
 
-working name only: "audio-hud" is a descriptive slug, not a chosen product name.
 
 ## one line
 
-the audio equivalent of HUD sunglasses: a dumb puck on your body, an open ear,
-a cloud agent, and a system that grows by conversation instead of shipping as
-a fixed set of apps.
+a system that builds itself from scratch using solely an audio channel: a
+conceptual body (the soma) housing a brain (taciturn), given input modalities
+and primitives and nothing else, building the tools it needs to make sense of
+what they bring in — reactive, eventually, to the ambient environment. the
+audio equivalent of HUD sunglasses is where it started; the self-building is
+the point.
+
+## names (locked 2026-12-13)
+
+- **metapoiesis** — the project. making-of-making: the brain builds the tools
+  that build its sense of the world, and those tools change what building
+  means next. (overtone was the liked alternative for the project slot, ruled
+  out because it competes with the Clojure music library of that name.)
+- **soma** — the body. the conceptual body housing the brain; puck-shaped,
+  durable-cased, worn.
+- **taciturn** — the brain / onboard agent. mostly silent, speaks in sonic
+  signatures; tacit is the unspoken-but-understood part, and the name sits one
+  letter from tacitus, its cloud-side sibling.
+- **argot** — the language. the shared secret language between user and
+  brain, population of two. an emergent property, implied rather than
+  headlined: it accretes from use, it is not a shipped feature.
+- **overtone** — the sound. not a name but the sound-design vocabulary:
+  signatures built from a harmonic series, fundamental for state, partials
+  for meaning; an overlay translated into audio.
 
 ## why
 
@@ -30,11 +51,20 @@ becomes a phone remote, it is pointless.
 
 ## principles
 
-1. **the puck is a terminal, not the computer.** audio in/out, button, network,
-   battery, identity. cognition lives in the cloud; perception migrates to the
-   edge over time (see compute split).
-2. **the system grows; the device doesn't.** it ships bare bones. the agent
-   builds the system up from what the user tells it they need, asking spoken
+1. **the soma is a conceptual body housing a brain.** it has input
+   modalities; the inference layer is the brain itself (taciturn), with
+   access to the input modalities, whatever data they bring in, and nothing
+   else. it is up to the brain to build the tools to make sense of them with
+   the primitives it has available. the primitives list is therefore the
+   constitution: it defines the world the brain can ever have (its umwelt),
+   and choosing it is the most consequential design decision in the project.
+   cognition lives in the cloud at first; perception migrates to the edge
+   over time (see compute split).
+2. **the system builds itself; the device doesn't change.** it ships bare
+   bones. tool-building is sense-making before it is feature-adding: the
+   first tools are for segmenting the stream, recognizing recurring sounds,
+   telling the user's voice from the room. the agent also builds the system
+   up from what the user tells it they need, asking spoken
    follow-up questions the way Gemini CLI pops up dialogues when it needs a
    decision — except applied to the whole control surface. capabilities,
    routines, and preferences accrete server-side. destroying the puck loses
@@ -50,7 +80,7 @@ becomes a phone remote, it is pointless.
 5. **ambient listening is gated, never a raw stream by default.** local
    detectors (wake phrase, throat signal, sound events) decide when the cloud
    pipe opens. a physical mute is required, not a software toggle.
-6. **the lexicon is the user's.** the secret language (below) is inspectable,
+6. **the argot is the user's.** the emergent secret language (below) is inspectable,
    editable, exportable data. a secret language you can't take with you is
    lock-in wearing a cooler outfit.
 7. **durable is core, not an accessory.** always on the body means dropped,
@@ -166,7 +196,7 @@ the checker against the transit feed, registers it, and from then on "bus?"
 is a one-word command and the alert hum means something specific. the
 system that ships bare bones is not the system oz lives in a month later.
 
-## the secret language
+## argot — the emergent secret language
 
 an emergent implication oz named and liked: a private language between user
 and agent, taught by the user and learned over time. it starts explicit —
@@ -496,6 +526,24 @@ oz's decisions (2026-12-12 conversation):
   script when something needs doing; the web frontend can host that loop
   too, implementation to be figured out.
 
+oz's decisions (2026-12-13 naming conversation):
+
+- three names, not one: the project, the device/body, and the onboard agent.
+- metapoiesis the project (making-of-making); overtone liked for its aspect
+  (audio overlay as an overtone layer) but ruled out as a name because it
+  competes with the Clojure music library; overtone stays as the sound-design
+  vocabulary.
+- soma for the body, taciturn the brain, argot the language — all approved
+  by oz, stack locked 2026-12-13.
+- the shared secret language is an emergent property, implied, not the
+  headline. the interesting core: a system that builds itself from scratch
+  using solely an audio channel, reactive to ambient environmental inputs
+  (eventually).
+- model: the puck/soma is a conceptual body housing a brain; the inference
+  layer is the brain itself, with access to the input modalities and their
+  data and nothing else; it builds the tools to make sense of them with the
+  primitives available.
+
 tacitus proposals (not oz decisions until he says so):
 
 - stage 0 phone-as-puck validation before spending on stage 1 hardware.
@@ -511,7 +559,10 @@ tacitus proposals (not oz decisions until he says so):
 
 open questions:
 
-- name. "audio-hud" is a slug, not a name.
+- the primitives list: exactly what modalities and primitives does taciturn
+  get, given it gets nothing else? audio in/out, button, clock, persistent
+  memory, sandbox execution, network egress — which are primitives, which
+  must be built, and in what order do new modalities arrive?
 - which cloud agent/brain: tacitus, a fresh agent, or provider-agnostic?
 - cellular profile economics: which SIM plan actually applies in Austin,
   and does a consumer data SIM beat IoT pricing for audio volumes?
