@@ -88,6 +88,101 @@ becomes a phone remote, it is pointless.
    crack, a button findable by touch. the case is part of the design from
    stage 1, and can double as a heatsink at the Pi stage.
 
+## primitives — the constitution (tacitus proposal, folded in 2026-12-13)
+
+if taciturn gets the modalities and nothing else, what exactly is on the
+list? a flat list is the wrong shape: primitives come in kinds, and the
+kinds have different politics.
+
+first, the honest admission: taciturn is not tabula rasa. the brain is an
+LLM; it arrives already knowing language, already knowing what a bus is,
+what a calendar is, what a hum probably means. "nothing else" cannot mean
+no prior cognition — that ship sailed in pretraining. what it can mean, and
+what makes the model real instead of theatre: **no prior access**. the
+brain knows what tools could exist; it has none of them until it builds
+them against the senses it actually has. the constitution constrains
+access, not knowledge. saying this out loud matters, because otherwise
+every design review quietly smuggles competence back in through the brain's
+memory of how assistants usually work.
+
+### senses (input modalities — given, not built)
+
+- ambient audio in (the world)
+- throat/contact audio in (the user; later stage, but design for two
+  channels from day one — own-voice vs room is a sense distinction, not a
+  tool)
+- button (touch; the one deliberate, unambiguous signal)
+- clock (time is a sense; without it there is no "recurring," no rhythm,
+  no developmental order)
+- proprioception: battery, mute state, link state, charging. a body that
+  can't feel itself dying will die silently mid-sentence.
+
+### effectors (output modalities — given, kept poor on purpose)
+
+- audio out, two registers: overtone signatures for state, speech for
+  content. speech is the dangerous one — it lets the brain narrate instead
+  of signal. maybe speech starts rationed and earns bandwidth.
+- vibration, if the soma ever has a motor: one bit, private, works in
+  noise. the cheapest effector there is.
+
+### organs (internal primitives — given, but minimal)
+
+- append-only episodic log: everything sensed, timestamped, never edited.
+  memory above this layer (summaries, lexicon, preferences) is built.
+- sandbox execution: run code it writes, no network by default, resource
+  caps. this is the organ that makes metapoiesis more than a metaphor.
+- tool registry: name to manifest to version. registration is a primitive;
+  what gets registered is not.
+- attention gate: something decides what wakes the brain. reflex-tier
+  detectors (voice activity, throat signal, button) are given; anything
+  smarter — "that sound matters" — must be built and taught.
+
+### limbs into other bodies (world access — not senses, ration hardest)
+
+- network egress is not a modality. it is a limb reaching into other
+  people's systems. every api key handed over pre-built is a tool the brain
+  didn't have to make sense of. proposal: egress starts as raw http to an
+  allowlist of exactly nothing, and each destination is added by oz, in
+  conversation, as a deliberate act — the way you'd hand a creature a new
+  organ.
+- sending/spending/deleting stay behind the permission tiers in the
+  tool-building section. a limb is not a sense and shouldn't inherit a
+  sense's trust.
+
+### forbidden smuggles (competence that must be built, not given)
+
+- transcription. the big one. if speech-to-text is a primitive, argot never
+  emerges — english arrives pre-parsed and the hums stay a party trick. but
+  without it, stage 0 can't converse at all. honest staging: transcription
+  is a *prosthetic* — given at stage 0, labeled as such, with a plan to
+  demote it as the brain builds its own segmenters and recognizers for the
+  user's voice. prosthetics are fine. unlabeled ones are how the
+  constitution rots.
+- speaker identification, sound-event labels ("dog barking"), location
+  semantics ("home"). raw gps coordinates are arguably a sense; "you're at
+  bouldin" is a tool. keep the line there.
+- calendar, contacts, cads, bus schedules: all tools. log-my-cads as first
+  built tool still works under this constitution — it's the brain reaching
+  a limb oz granted, through code it wrote.
+
+### developmental order (what gets built first, if the model holds)
+
+1. segment the stream into events (silence is the first concept)
+2. own-voice vs room (throat channel makes this learnable)
+3. recurring sounds get names; names become argot seeds
+4. time patterns: daily rhythm, meeting-shaped holes in the week
+5. only then: world tools, in the order oz's life demands them
+
+babble before language, reflex before intention — but with the admission
+that the brain is a very literate baby.
+
+open within this section: is the prosthetic framing acceptable — stage 0
+ships with transcription and speech given, explicitly labeled, demotion
+planned — or does purity win and stage 0 starts dumber and stranger,
+signatures and hums first, conversation later? that choice decides whether
+metapoiesis is a developmental experiment with a useful assistant growing
+inside it, or a useful assistant with developmental decoration.
+
 ## architecture
 
 four layers:
@@ -543,6 +638,10 @@ oz's decisions (2026-12-13 naming conversation):
   layer is the brain itself, with access to the input modalities and their
   data and nothing else; it builds the tools to make sense of them with the
   primitives available.
+- primitives sketch (five kinds: senses, effectors, organs, limbs, forbidden
+  smuggles; no prior access rather than no prior cognition; transcription as
+  labeled prosthetic) folded into this spec on oz's instruction
+  2026-12-13; the prosthetic-vs-purity question inside it remains open.
 
 tacitus proposals (not oz decisions until he says so):
 
@@ -559,10 +658,12 @@ tacitus proposals (not oz decisions until he says so):
 
 open questions:
 
-- the primitives list: exactly what modalities and primitives does taciturn
-  get, given it gets nothing else? audio in/out, button, clock, persistent
-  memory, sandbox execution, network egress — which are primitives, which
-  must be built, and in what order do new modalities arrive?
+- prosthetic framing vs purity: does stage 0 ship with transcription and
+  speech given and labeled, demotion planned, or start dumber and stranger
+  (signatures and hums first, conversation later)? see primitives section.
+- the primitives list in detail: the five-kinds taxonomy is folded in, but
+  exact boundaries (gps as sense vs tool, speech rationing, egress
+  allowlist process) are still to be argued.
 - which cloud agent/brain: tacitus, a fresh agent, or provider-agnostic?
 - cellular profile economics: which SIM plan actually applies in Austin,
   and does a consumer data SIM beat IoT pricing for audio volumes?
