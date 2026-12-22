@@ -1,0 +1,33 @@
+{
+  "name": "metapoiesis",
+  "version": "0.1.0",
+  "description": "a system that builds itself from scratch using solely an audio channel",
+  "type": "module",
+  "scripts": { "test": "node --test tests/" },
+  "casu": {
+    "type": "static",
+    "tier": "dev",
+    "docs": "docs/",
+    "tests": "tests/",
+    "index": "index.md",
+    "embed": {
+      "web": true,
+      "entry": "index.html",
+      "image_asset": "assets/og.png",
+      "favicon_asset": "assets/favicon.svg",
+      "manifest_asset": "assets/manifest.webmanifest",
+      "pwa": true,
+      "identity": {
+        "title": "metapoiesis — taciturn terminal",
+        "description": "stage 0 slice 1: a brain in a conceptual body building its own tools through an audio channel. push-to-talk, proposals, diffs, tests, registry.",
+        "canonical_url": "https://metapoiesis.dev.casuconsulto.click/",
+        "image": "https://metapoiesis.dev.casuconsulto.click/assets/og.png",
+        "image_alt": "metapoiesis wordmark with overtone partials over a dark field",
+        "twitter_card": "summary_large_image",
+        "theme_color": "#101418",
+        "favicon": "/assets/favicon.svg",
+        "manifest": "/assets/manifest.webmanifest"
+      }
+    }
+  }
+}

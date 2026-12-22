@@ -1,0 +1,16 @@
+feature: metapoiesis stage 0 slice 1 — tool-building loop
+  the claim: unknown need -> proposal -> approve scope -> code diff ->
+  tests run -> approve -> registered -> callable next turn.
+
+case: episodic log is append-only and timestamped
+case: unknown need produces a proposal, not silent competence
+case: log-my-cads arrives through the loop, never pre-registered
+case: proposal declares permission tier before any code exists
+case: approving scope builds code + tests; diff is shown
+case: rejecting a proposal registers nothing
+case: registration requires passing tests and second approval
+case: registered tool is callable next turn and run is audit-logged
+case: sandbox denies network/process/require and enforces timeout
+case: overtone signatures exist for listening/thinking/done/error/proposal
+case: brain endpoint is optional; fixture brain works without it
+case: llm brain proposal is validated before entering lifecycle
