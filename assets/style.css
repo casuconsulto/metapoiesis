@@ -1,0 +1,91 @@
+:root{
+  --bg:#101418; --surface:#171d24; --surface2:#1e2630; --text:#e8e4d8;
+  --muted:#a7b0ba; --accent:#7fd4a8; --warn:#e8c476; --bad:#e88a76;
+  --border:#2c3642; --radius:14px;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;
+  text-transform:lowercase; line-height:1.45;
+  padding:env(safe-area-inset-top) 16px 64px;
+  max-width:760px; margin-inline:auto;
+}
+header{padding:20px 0 8px}
+h1{font-size:2rem; margin:0; letter-spacing:.02em}
+h2{font-size:1rem; margin:18px 0 6px}
+.sub{color:var(--muted); margin:4px 0}
+.state{
+  display:inline-flex; gap:.5em; align-items:center; margin:10px 0 0;
+  border:1px solid var(--border); border-radius:999px; padding:6px 14px;
+  background:var(--surface); font-weight:600;
+}
+.log{display:flex; flex-direction:column; gap:10px; margin:16px 0}
+.msg{border:1px solid var(--border); border-radius:var(--radius);
+  padding:10px 14px; background:var(--surface); overflow-wrap:anywhere}
+.msg .who{font-size:.78rem; color:var(--muted); display:block; margin-bottom:2px}
+.msg.oz{align-self:flex-end; background:var(--surface2); max-width:92%}
+.msg.taciturn{align-self:flex-start; max-width:92%}
+.msg .glyph{margin-right:.4em}
+.talk{position:sticky; bottom:0; background:var(--bg); padding:12px 0 8px}
+#ptt{
+  width:100%; min-height:64px; font-size:1.15rem; font-weight:700;
+  border-radius:var(--radius); border:2px solid var(--accent);
+  background:var(--surface); color:var(--text); touch-action:none;
+  text-transform:lowercase; cursor:pointer;
+}
+#ptt.recording{background:var(--accent); color:#0c1210}
+#ptt:disabled{border-color:var(--border); color:var(--muted)}
+.prosthetic{color:var(--warn); font-size:.85rem; border-left:3px solid var(--warn);
+  padding-left:10px; margin:12px 0}
+form{display:flex; gap:8px}
+input[type=text],input[type=url],input[type=password],select{
+  flex:1; min-width:0; min-height:52px; font-size:1rem; padding:10px 12px;
+  border-radius:var(--radius); border:1px solid var(--border);
+  background:var(--surface); color:var(--text); text-transform:none;
+}
+button{
+  min-height:52px; padding:10px 18px; font-size:1rem; font-weight:600;
+  border-radius:var(--radius); border:1px solid var(--border);
+  background:var(--surface2); color:var(--text); text-transform:lowercase;
+  cursor:pointer;
+}
+button.primary{border-color:var(--accent)}
+button.danger{border-color:var(--bad)}
+.hint{color:var(--muted); font-size:.88rem}
+.panel{border:1px solid var(--border); border-radius:var(--radius);
+  background:var(--surface); padding:12px 14px; margin:14px 0}
+.panel summary{cursor:pointer; font-weight:700; min-height:32px}
+.badge{border:1px solid var(--accent); border-radius:999px; padding:0 8px;
+  font-size:.82rem; margin-left:.4em}
+.panel label{display:block; margin:12px 0}
+.panel label input,.panel label select{display:block; width:100%; margin-top:6px}
+.panel label.check{display:flex; gap:10px; align-items:center}
+.panel label.check input{width:auto; min-height:auto}
+.proposal-card{border:2px dashed var(--warn); border-radius:var(--radius);
+  padding:14px; background:var(--surface); margin:14px 0}
+.proposal-card h2{margin-top:0}
+.perm{font-weight:700}
+pre.diff,pre.code{
+  background:#0b0f13; border:1px solid var(--border); border-radius:10px;
+  padding:12px; overflow-x:auto; font-size:.82rem; text-transform:none;
+  white-space:pre;
+}
+.test-pass{color:var(--accent)} .test-fail{color:var(--bad)}
+.row{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+.row button{flex:1}
+.mono{font-family:ui-monospace,Menlo,monospace; font-size:.8rem;
+  white-space:pre-wrap; overflow-wrap:anywhere; text-transform:none}
+.tool{border-top:1px solid var(--border); padding:10px 0}
+footer{color:var(--muted); font-size:.85rem; margin-top:24px}
+.under-dev{position:fixed; right:12px; bottom:12px; z-index:5;
+  background:var(--warn); color:#181206; font-weight:700; font-size:.78rem;
+  border-radius:999px; padding:5px 12px; pointer-events:none}
+.visually-hidden{position:absolute; width:1px; height:1px; overflow:hidden;
+  clip:rect(0 0 0 0); white-space:nowrap}
+@media (min-width:700px){
+  body{padding-inline:24px}
+  h1{font-size:2.6rem}
+  .msg.oz,.msg.taciturn{max-width:78%}
+}

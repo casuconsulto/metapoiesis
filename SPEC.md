@@ -2,7 +2,8 @@
 
 status: sketch / seed spec, written 2026-12-12 from a conversation with oz the same day;
 naming and model amended 2026-12-13 (formerly the descriptive slug "audio-hud").
-nothing here is built. no purchase is authorized by this document. prices are a
+stage 0 slice 1 built 2026-12-21 on oz's bare "go" (see slice 1 defaults below);
+hardware stages unbuilt, no purchase authorized by this document. prices are a
 2026-12-12 snapshot from checked product pages, before tax and shipping, and
 will rot; re-check before buying anything.
 
@@ -182,6 +183,10 @@ planned — or does purity win and stage 0 starts dumber and stranger,
 signatures and hums first, conversation later? that choice decides whether
 metapoiesis is a developmental experiment with a useful assistant growing
 inside it, or a useful assistant with developmental decoration.
+slice 1 default (2026-12-21, oz's "go", spec-means-build): prosthetic
+framing adopted for stage 0. browser web speech recognition/synthesis are
+given, labeled prosthetic in the ui, demotion planned; text input always
+works. purity remains available as a later experiment, not the default.
 
 ## architecture
 
@@ -427,6 +432,38 @@ exit criteria: oz reaches for it unprompted for a week; the agent has built
 at least a few capabilities by negotiation; ambient mode's nag/help ratio is
 measured, knowing stage 0/1 hardware makes it pessimistic.
 
+### stage 0 slice 1 — built 2026-12-21 (defaults chosen by building)
+
+smallest thing proving the claim: the tool-building loop, not voice chat
+alone. iphone web app terminal (mobile-first, sensible desktop),
+push-to-talk + text, episodic log, overtone signatures, tool registry.
+unknown need -> proposal (what, permission tier) -> oz approves scope ->
+code shown as diff -> tests run sandboxed -> oz approves -> registered ->
+callable next turn by voice/text. defaults labeled:
+
+- prosthetic transcription/speech via web speech apis, labeled in ui,
+  demotion planned; text fallback always. (prosthetic-vs-purity default:
+  prosthetic, see primitives section.)
+- brain: deterministic fixture builder by default, so the loop is
+  demonstrable/testable with no provider and no key. optional
+  openai-compatible endpoint oz configures locally (localstorage only,
+  never repo/client); llm proposals validated before lifecycle. no new
+  paid provider chosen.
+- sandbox: web worker, network globals stripped, timeout, per-tool scoped
+  store; permission tiers declared in manifest; audit log of runs.
+  stage 0 sandbox is in-browser, not the server-side sandbox sketched
+  earlier — deviation recorded; server sandbox returns when tools need
+  limbs beyond the phone.
+- persistence: localstorage (episodic, registry, audit, stores). tools
+  are not yet git-repo directories; registry manifests carry provenance.
+  git-backed tool repo remains the target shape.
+- log-my-cads is the first tool candidate and arrives through the loop
+  only, never pre-registered; local-write store only, no cads-api limb
+  granted yet.
+- deploy: dev channel via casu/driver (`metapoiesis.dev.casuconsulto.click`),
+  embed/og identity declared in package.json `casu.embed`; preview/prod
+  remain oz's calls. owed device check: oz iphone mic + speech prosthetic.
+
 ### stage 1 — first hardware deliverable: wired puck, normal headset
 
 ESP32-S3-class puck with button, battery, durable (printed) case, cellular
@@ -658,9 +695,9 @@ tacitus proposals (not oz decisions until he says so):
 
 open questions:
 
-- prosthetic framing vs purity: does stage 0 ship with transcription and
-  speech given and labeled, demotion planned, or start dumber and stranger
-  (signatures and hums first, conversation later)? see primitives section.
+- prosthetic framing vs purity: slice 1 default adopted 2026-12-21 —
+  prosthetic given and labeled, demotion planned. purity experiment still
+  open for a later slice; oz can overrule the default.
 - the primitives list in detail: the five-kinds taxonomy is folded in, but
   exact boundaries (gps as sense vs tool, speech rationing, egress
   allowlist process) are still to be argued.

@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>metapoiesis — taciturn terminal</title>
+<meta name="description" content="stage 0 slice 1: a brain in a conceptual body building its own tools through an audio channel. push-to-talk, proposals, diffs, tests, registry.">
+<link rel="canonical" href="https://metapoiesis.dev.casuconsulto.click/">
+<meta property="og:title" content="metapoiesis — taciturn terminal">
+<meta property="og:description" content="stage 0 slice 1: a brain in a conceptual body building its own tools through an audio channel.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://metapoiesis.dev.casuconsulto.click/">
+<meta property="og:image" content="https://metapoiesis.dev.casuconsulto.click/assets/og.png">
+<meta property="og:image:alt" content="metapoiesis wordmark with overtone partials over a dark field">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="metapoiesis — taciturn terminal">
+<meta name="twitter:description" content="stage 0 slice 1: a brain in a conceptual body building its own tools through an audio channel.">
+<meta name="twitter:image" content="https://metapoiesis.dev.casuconsulto.click/assets/og.png">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#101418">
+<style>
+:root{
+  --bg:#101418; --surface:#171d24; --surface2:#1e2630; --text:#e8e4d8;
+  --muted:#a7b0ba; --accent:#7fd4a8; --warn:#e8c476; --bad:#e88a76;
+  --border:#2c3642; --radius:14px;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;
+  text-transform:lowercase; line-height:1.45;
+  padding:env(safe-area-inset-top) 16px 64px;
+  max-width:760px; margin-inline:auto;
+}
+header{padding:20px 0 8px}
+h1{font-size:2rem; margin:0; letter-spacing:.02em}
+h2{font-size:1rem; margin:18px 0 6px}
+.sub{color:var(--muted); margin:4px 0}
+.state{
+  display:inline-flex; gap:.5em; align-items:center; margin:10px 0 0;
+  border:1px solid var(--border); border-radius:999px; padding:6px 14px;
+  background:var(--surface); font-weight:600;
+}
+.log{display:flex; flex-direction:column; gap:10px; margin:16px 0}
+.msg{border:1px solid var(--border); border-radius:var(--radius);
+  padding:10px 14px; background:var(--surface); overflow-wrap:anywhere}
+.msg .who{font-size:.78rem; color:var(--muted); display:block; margin-bottom:2px}
+.msg.oz{align-self:flex-end; background:var(--surface2); max-width:92%}
+.msg.taciturn{align-self:flex-start; max-width:92%}
+.msg .glyph{margin-right:.4em}
+.talk{position:sticky; bottom:0; background:var(--bg); padding:12px 0 8px}
+#ptt{
+  width:100%; min-height:64px; font-size:1.15rem; font-weight:700;
+  border-radius:var(--radius); border:2px solid var(--accent);
+  background:var(--surface); color:var(--text); touch-action:none;
+  text-transform:lowercase; cursor:pointer;
+}
+#ptt.recording{background:var(--accent); color:#0c1210}
+#ptt:disabled{border-color:var(--border); color:var(--muted)}
+.prosthetic{color:var(--warn); font-size:.85rem; border-left:3px solid var(--warn);
+  padding-left:10px; margin:12px 0}
+form{display:flex; gap:8px}
+input[type=text],input[type=url],input[type=password],select{
+  flex:1; min-width:0; min-height:52px; font-size:1rem; padding:10px 12px;
+  border-radius:var(--radius); border:1px solid var(--border);
+  background:var(--surface); color:var(--text); text-transform:none;
+}
+button{
+  min-height:52px; padding:10px 18px; font-size:1rem; font-weight:600;
+  border-radius:var(--radius); border:1px solid var(--border);
+  background:var(--surface2); color:var(--text); text-transform:lowercase;
+  cursor:pointer;
+}
+button.primary{border-color:var(--accent)}
+button.danger{border-color:var(--bad)}
+.hint{color:var(--muted); font-size:.88rem}
+.panel{border:1px solid var(--border); border-radius:var(--radius);
+  background:var(--surface); padding:12px 14px; margin:14px 0}
+.panel summary{cursor:pointer; font-weight:700; min-height:32px}
+.badge{border:1px solid var(--accent); border-radius:999px; padding:0 8px;
+  font-size:.82rem; margin-left:.4em}
+.panel label{display:block; margin:12px 0}
+.panel label input,.panel label select{display:block; width:100%; margin-top:6px}
+.panel label.check{display:flex; gap:10px; align-items:center}
+.panel label.check input{width:auto; min-height:auto}
+.proposal-card{border:2px dashed var(--warn); border-radius:var(--radius);
+  padding:14px; background:var(--surface); margin:14px 0}
+.proposal-card h2{margin-top:0}
+.perm{font-weight:700}
+pre.diff,pre.code{
+  background:#0b0f13; border:1px solid var(--border); border-radius:10px;
+  padding:12px; overflow-x:auto; font-size:.82rem; text-transform:none;
+  white-space:pre;
+}
+.test-pass{color:var(--accent)} .test-fail{color:var(--bad)}
+.row{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+.row button{flex:1}
+.mono{font-family:ui-monospace,Menlo,monospace; font-size:.8rem;
+  white-space:pre-wrap; overflow-wrap:anywhere; text-transform:none}
+.tool{border-top:1px solid var(--border); padding:10px 0}
+footer{color:var(--muted); font-size:.85rem; margin-top:24px}
+.under-dev{position:fixed; right:12px; bottom:12px; z-index:5;
+  background:var(--warn); color:#181206; font-weight:700; font-size:.78rem;
+  border-radius:999px; padding:5px 12px; pointer-events:none}
+.visually-hidden{position:absolute; width:1px; height:1px; overflow:hidden;
+  clip:rect(0 0 0 0); white-space:nowrap}
+@media (min-width:700px){
+  body{padding-inline:24px}
+  h1{font-size:2.6rem}
+  .msg.oz,.msg.taciturn{max-width:78%}
+}
+
+</style>
+</head>
+<body>
+<header>
+  <h1>metapoiesis</h1>
+  <p class="sub">taciturn in the soma · stage 0 slice 1 · dev</p>
+  <p id="state" class="state" role="status"><span id="state-glyph">◉</span> <span id="state-label">listening</span></p>
+</header>
+
+<main>
+  <section aria-label="conversation">
+    <div id="log" class="log" aria-live="polite"></div>
+    <div id="proposal"></div>
+  </section>
+
+  <section class="talk" aria-label="talk">
+    <button id="ptt" type="button">◉ hold to talk</button>
+    <p class="prosthetic" id="prosthetic-note">prosthetic: browser speech recognition + speech synthesis are given, labeled, and scheduled for demotion as taciturn builds its own recognizers. text always works.</p>
+    <form id="text-form">
+      <label class="visually-hidden" for="text-input">say something to taciturn</label>
+      <input id="text-input" type="text" autocomplete="off" enterkeyhint="send"
+        placeholder="tell taciturn a need — e.g. log my cads">
+      <button type="submit">send</button>
+    </form>
+    <p class="hint">try: “log my cads” → approve scope → read the diff → tests → approve → then “log my cads craving 3 anxiety 2 depression 1 discontent 4”. or ask “what can you do”.</p>
+  </section>
+
+  <details class="panel" id="registry-panel">
+    <summary>tool registry <span class="badge" id="registry-count">0</span></summary>
+    <div id="registry"></div>
+  </details>
+
+  <details class="panel">
+    <summary>episodic log + audit</summary>
+    <h2>episodic log (append-only)</h2>
+    <div id="episodic" class="mono"></div>
+    <h2>audit of tool runs</h2>
+    <div id="audit" class="mono"></div>
+  </details>
+
+  <details class="panel">
+    <summary>settings</summary>
+    <label>brain
+      <select id="brain-mode">
+        <option value="fixture">fixture brain (deterministic, no endpoint)</option>
+        <option value="llm">openai-compatible endpoint (stored locally only)</option>
+      </select>
+    </label>
+    <label>endpoint base url <input id="brain-endpoint" type="url" placeholder="https://…/v1"></label>
+    <label>model <input id="brain-model" type="text" placeholder="model name"></label>
+    <label>api key (localstorage only, never sent anywhere except that endpoint)
+      <input id="brain-key" type="password" autocomplete="off"></label>
+    <label class="check"><input id="speak" type="checkbox" checked> speak replies (prosthetic speech synthesis)</label>
+    <label class="check"><input id="signatures" type="checkbox" checked> overtone signatures for state</label>
+    <button id="reset" type="button">reset soma (clear log, registry, stores)</button>
+  </details>
+</main>
+
+<footer>
+  <p>argot is emergent · overtone is the sound · tools run sandboxed, no network by default</p>
+</footer>
+<div class="under-dev">under development</div>
+<script>
+// ---- signatures.js ----
+// overtone: sonic signatures built from a harmonic series.
+// fundamental carries state, partials carry meaning. every signature
+// also has a text label + glyph: color/sound is never the sole carrier.
+const SIGNATURES = {
+  listening: { label: 'listening', glyph: '◉', fundamental: 220,
+    partials: [1, 2, 3], gains: [0.5, 0.25, 0.12], seconds: 0.35 },
+  thinking: { label: 'thinking', glyph: '◐', fundamental: 196,
+    partials: [1, 2, 3, 4], gains: [0.4, 0.3, 0.15, 0.07], seconds: 0.6 },
+  proposal: { label: 'proposal — approval needed', glyph: '◇', fundamental: 262,
+    partials: [1, 3, 5], gains: [0.45, 0.22, 0.1], seconds: 0.5 },
+  done: { label: 'done', glyph: '✓', fundamental: 330,
+    partials: [1, 2, 4], gains: [0.5, 0.28, 0.1], seconds: 0.4 },
+  error: { label: 'error', glyph: '✕', fundamental: 147,
+    partials: [1, 2.02, 2.94], gains: [0.5, 0.3, 0.18], seconds: 0.55 },
+};
+
+function playSignature(name, audioCtx) {
+  const sig = SIGNATURES[name];
+  if (!sig || !audioCtx) return false;
+  const t0 = audioCtx.currentTime;
+  sig.partials.forEach((p, i) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = sig.fundamental * p;
+    gain.gain.setValueAtTime(0, t0);
+    gain.gain.linearRampToValueAtTime(sig.gains[i] * 0.2, t0 + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + sig.seconds);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(t0); osc.stop(t0 + sig.seconds + 0.05);
+  });
+  return true;
+}
+
+// ---- builder.js ----
+// builder: turns an unknown need into a tool proposal.
+// default brain is a deterministic fixture builder (no endpoint, no key,
+// loop fully demonstrable). optional: any openai-compatible endpoint oz
+// configures locally; its output is validated before entering lifecycle.
+const PERMISSION_TIERS = ['read-only-local', 'network-read', 'local-write', 'external-write'];
+
+function validateProposal(p) {
+  if (!p || !p.manifest || !p.code || !Array.isArray(p.tests) || !p.tests.length) {
+    throw new Error('proposal needs manifest, code, and tests');
+  }
+  const m = p.manifest;
+  if (!m.name || !m.description || !Array.isArray(m.triggers) || !m.triggers.length) {
+    throw new Error('manifest needs name, description, triggers');
+  }
+  if (!PERMISSION_TIERS.includes(m.permission)) {
+    throw new Error('permission tier not recognized: ' + m.permission);
+  }
+  if (!/function\s+run\s*\(/.test(p.code)) throw new Error('code must define function run(input, ctx)');
+  return p;
+}
+
+const CADS_CODE = `function run(input, ctx) {
+  const dims = ['craving', 'anxiety', 'depression', 'discontent'];
+  const found = {};
+  const re = /(craving|anxiety|depression|discontent)\\s+(\\d+(?:\\.\\d+)?)/gi;
+  let m;
+  while ((m = re.exec(input)) !== null) found[m[1].toLowerCase()] = Number(m[2]);
+  const missing = dims.filter(d => !(d in found));
+  if (missing.length) return 'need numbers for: ' + missing.join(', ') +
+    ' (say e.g. craving 3 anxiety 2 depression 1 discontent 4)';
+  const entry = { at: new Date().toISOString(), scores: found };
+  const history = ctx.store.get('entries') || [];
+  history.push(entry);
+  ctx.store.set('entries', history);
+  return 'logged cads — craving ' + found.craving + ', anxiety ' + found.anxiety +
+    ', depression ' + found.depression + ', discontent ' + found.discontent +
+    ' (' + history.length + ' entries in local store; no limb granted yet, nothing sent anywhere)';
+}`;
+
+const NOTE_CODE = `function run(input, ctx) {
+  const text = input.replace(/^.*?(remember|note)( that)?\\s+/i, '').trim() || input.trim();
+  const notes = ctx.store.get('notes') || [];
+  notes.push({ at: new Date().toISOString(), text });
+  ctx.store.set('notes', notes);
+  return 'noted: ' + text + ' (' + notes.length + ' notes kept locally)';
+}`;
+
+function genericCode(name, need) {
+  return `function run(input, ctx) {
+  const count = (ctx.store.get('uses') || 0) + 1;
+  ctx.store.set('uses', count);
+  return ${JSON.stringify(name)} + ' heard: ' + input + ' (use ' + count +
+    '; fixture-built from need: ' + ${JSON.stringify(need)} + ')';
+}`;
+}
+
+async function fixtureBuild(need) {
+  const n = need.toLowerCase();
+  if (/cads|check.?in|battery/.test(n)) {
+    return validateProposal({
+      manifest: {
+        name: 'log-my-cads',
+        description: 'log a cads check-in (craving/anxiety/depression/discontent) by voice or text, kept in the tool local store until oz grants a limb to the cads api',
+        permission: 'local-write',
+        triggers: ['log my cads', 'cads', 'check in'],
+        inputSchema: { type: 'string', example: 'log my cads craving 3 anxiety 2 depression 1 discontent 4' },
+      },
+      code: CADS_CODE,
+      tests: [
+        { input: 'log my cads craving 3 anxiety 2 depression 1 discontent 4', expectIncludes: 'craving 3' },
+        { input: 'log my cads craving 3', expectIncludes: 'need numbers for' },
+      ],
+      provenance: { builder: 'fixture', need },
+    });
+  }
+  if (/remember|note/.test(n)) {
+    return validateProposal({
+      manifest: {
+        name: 'note-keeper',
+        description: 'keep spoken notes in the tool local store',
+        permission: 'local-write',
+        triggers: ['remember', 'note'],
+        inputSchema: { type: 'string', example: 'remember the bus was late' },
+      },
+      code: NOTE_CODE,
+      tests: [{ input: 'remember the bus was late', expectIncludes: 'noted: the bus was late' }],
+      provenance: { builder: 'fixture', need },
+    });
+  }
+  const slug = n.replace(/^(i need|please|can you|make|build|a|an|the)\b/g, '')
+    .replace(/[^a-z0-9 ]/g, '').trim().split(/\s+/).slice(0, 3).join('-') || 'new-tool';
+  return validateProposal({
+    manifest: {
+      name: slug,
+      description: 'fixture-built tool for need: ' + need,
+      permission: 'local-write',
+      triggers: [need.toLowerCase().replace(/^(i need to|please)\s+/, '')],
+      inputSchema: { type: 'string' },
+    },
+    code: genericCode(slug, need),
+    tests: [{ input: need, expectIncludes: 'heard:' }],
+    provenance: { builder: 'fixture', need },
+  });
+}
+
+async function llmBuild(need, config, fetchFn = fetch) {
+  const res = await fetchFn(config.endpoint.replace(/\/$/, '') + '/chat/completions', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: 'Bearer ' + config.apiKey },
+    body: JSON.stringify({
+      model: config.model,
+      messages: [
+        { role: 'system', content: 'you are taciturn, a brain building one small tool. reply with ONLY json: {"manifest":{"name":"kebab","description":"...","permission":"read-only-local|network-read|local-write|external-write","triggers":["phrase"]},"code":"function run(input, ctx){ return \\"...\\"; }","tests":[{"input":"...","expectIncludes":"..."}]}. code runs sandboxed: no network, no fetch, ctx.store get/set only.' },
+        { role: 'user', content: 'need: ' + need },
+      ],
+    }),
+  });
+  if (!res.ok) throw new Error('brain endpoint ' + res.status);
+  const data = await res.json();
+  const text = data.choices[0].message.content.replace(/^```(json)?|```$/gm, '').trim();
+  const proposal = JSON.parse(text);
+  proposal.provenance = { builder: 'llm:' + config.model, need };
+  return validateProposal(proposal);
+}
+
+// ---- sandbox.js ----
+// sandbox organ: run tool code with no network, no process, no require.
+// browser: web worker from a blob, globals stripped before tool code runs,
+// timeout terminates the worker. node (tests): vm context, same contract.
+// tool contract: code defines function run(input, ctx) -> string|Promise<string>
+// ctx.store is scoped to the tool's own namespace (local-write tier only
+// gets a writable store; enforced by kernel passing a read-only store).
+async function runTool(code, input, ctx = {}, timeoutMs = 2000) {
+  if (typeof Worker !== 'undefined' && typeof document !== 'undefined') {
+    return runInWorker(code, input, ctx, timeoutMs);
+  }
+  return runInVm(code, input, ctx, timeoutMs);
+}
+
+async function runInVm(code, input, ctx, timeoutMs) {
+  const vm = await import('node:vm');
+  const storeData = {};
+  const sandbox = {
+    console: { log: () => {} },
+    setTimeout, clearTimeout,
+    __input: String(input ?? ''),
+    __storeGet: k => (ctx.store ? ctx.store.get(k) : storeData[k]),
+    __storeSet: (k, v) => { if (ctx.store) ctx.store.set(k, v); else storeData[k] = v; },
+  };
+  const context = vm.createContext(sandbox, { codeGeneration: { strings: false, wasm: false } });
+  const wrapped = `
+    const ctx = { store: { get: __storeGet, set: __storeSet } };
+    ${code}
+    run(__input, ctx);`;
+  try {
+    const result = vm.runInContext(wrapped, context, { timeout: timeoutMs });
+    return String(await result);
+  } catch (e) {
+    if (/timed out/i.test(e.message)) throw new Error('tool timed out after ' + timeoutMs + 'ms');
+    throw e;
+  }
+}
+
+function runInWorker(code, input, ctx, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    const storeSnapshot = ctx.storeSnapshot || {};
+    const workerSrc = `
+      // strip limbs before tool code exists
+      for (const g of ['fetch','XMLHttpRequest','WebSocket','importScripts','EventSource']) {
+        try { Object.defineProperty(self, g, { value: undefined, writable: false }); } catch(e) { self[g] = undefined; }
+      }
+      const store = ${JSON.stringify(storeSnapshot)};
+      const writes = {};
+      const ctx = { store: {
+        get: k => (k in writes ? writes[k] : store[k]),
+        set: (k, v) => { writes[k] = v; },
+      }};
+      ${code}
+      Promise.resolve()
+        .then(() => run(${JSON.stringify(String(input ?? ''))}, ctx))
+        .then(out => postMessage({ ok: true, out: String(out), writes }))
+        .catch(err => postMessage({ ok: false, error: String(err && err.message || err) }));
+    `;
+    const url = URL.createObjectURL(new Blob([workerSrc], { type: 'text/javascript' }));
+    const worker = new Worker(url);
+    const timer = setTimeout(() => {
+      worker.terminate(); URL.revokeObjectURL(url);
+      reject(new Error('tool timed out after ' + timeoutMs + 'ms'));
+    }, timeoutMs);
+    worker.onmessage = e => {
+      clearTimeout(timer); worker.terminate(); URL.revokeObjectURL(url);
+      if (e.data.ok) {
+        if (ctx.store) for (const [k, v] of Object.entries(e.data.writes || {})) ctx.store.set(k, v);
+        resolve(e.data.out);
+      } else reject(new Error(e.data.error));
+    };
+    worker.onerror = e => {
+      clearTimeout(timer); worker.terminate(); URL.revokeObjectURL(url);
+      reject(new Error(e.message || 'worker error'));
+    };
+  });
+}
+
+// ---- kernel.js ----
+// kernel: fixed and small. conversation turn, episodic log, registry,
+// proposal lifecycle, permissions, audit. the brain builds tools;
+// it cannot modify the kernel or its own permissions.
+
+
+
+let seq = 0;
+
+function createKernel({ now = () => new Date().toISOString(), builder = fixtureBuild, initial } = {}) {
+  const state = initial || { episodic: [], registry: [], proposals: [], audit: [], stores: {} };
+  // episodic entries are frozen: append-only means never edited
+  state.episodic = state.episodic.map(e => Object.freeze(e));
+
+  function log(kind, text, extra = {}) {
+    const entry = Object.freeze({ id: ++seq, at: now(), kind, text, ...extra });
+    state.episodic.push(entry);
+    return entry;
+  }
+
+  function matchTool(text) {
+    const t = text.toLowerCase();
+    return state.registry.find(tool =>
+      tool.manifest.triggers.some(tr => t.includes(tr.toLowerCase())));
+  }
+
+  function storeFor(tool) {
+    state.stores[tool.manifest.name] ||= {};
+    const data = state.stores[tool.manifest.name];
+    const writable = tool.manifest.permission !== 'read-only-local';
+    return {
+      get: k => data[k],
+      set: (k, v) => { if (!writable) throw new Error('read-only tool cannot write store'); data[k] = v; },
+      snapshot: () => JSON.parse(JSON.stringify(data)),
+    };
+  }
+
+  async function hear(text) {
+    log('heard', text);
+    const tool = matchTool(text);
+    if (tool) {
+      const store = storeFor(tool);
+      try {
+        const out = await runTool(tool.code, text,
+          { store, storeSnapshot: store.snapshot() });
+        state.audit.push({ at: now(), tool: tool.manifest.name, input: text, ok: true });
+        log('tool-result', out, { tool: tool.manifest.name });
+        return { kind: 'tool-result', tool: tool.manifest.name, text: out };
+      } catch (e) {
+        state.audit.push({ at: now(), tool: tool.manifest.name, input: text, ok: false, error: e.message });
+        log('error', e.message, { tool: tool.manifest.name });
+        return { kind: 'error', text: tool.manifest.name + ' failed: ' + e.message };
+      }
+    }
+    if (/^(what can you do|registry|tools)\??$/i.test(text.trim())) {
+      const names = state.registry.map(t => t.manifest.name);
+      const out = names.length ? 'i can: ' + names.join(', ')
+        : 'nothing yet. tell me a need and i will propose a tool.';
+      log('said', out);
+      return { kind: 'said', text: out };
+    }
+    // unknown need -> proposal. never silent competence.
+    const built = validateProposal(await builder(text));
+    const proposal = {
+      id: 'p' + (++seq), need: text, stage: 'proposed',
+      manifest: built.manifest, code: built.code, tests: built.tests,
+      provenance: built.provenance || { builder: 'unknown', need: text },
+    };
+    state.proposals.push(proposal);
+    log('proposal', proposal.manifest.name + ': ' + proposal.manifest.description,
+      { proposal: proposal.id });
+    return { kind: 'proposal', proposal: publicProposal(proposal),
+      text: 'i cannot do that yet. proposal: ' + proposal.manifest.name + ' — ' +
+        proposal.manifest.description + ' (permission: ' + proposal.manifest.permission + '). approve scope?' };
+  }
+
+  function publicProposal(p) {
+    return { id: p.id, need: p.need, stage: p.stage, manifest: p.manifest,
+      provenance: p.provenance };
+  }
+
+  function findProposal(id) {
+    const p = state.proposals.find(x => x.id === id);
+    if (!p) throw new Error('no such proposal: ' + id);
+    return p;
+  }
+
+  async function approveScope(id) {
+    const p = findProposal(id);
+    if (p.stage !== 'proposed') throw new Error('proposal not awaiting scope approval');
+    p.stage = 'built';
+    p.diff = p.code.split('\n').map(l => '+ ' + l).join('\n');
+    p.testResults = [];
+    for (const t of p.tests) {
+      const data = {};
+      try {
+        const out = await runTool(p.code, t.input, {
+          store: { get: k => data[k], set: (k, v) => { data[k] = v; } },
+          storeSnapshot: {},
+        });
+        p.testResults.push({ input: t.input, expectIncludes: t.expectIncludes,
+          out, pass: out.includes(t.expectIncludes) });
+      } catch (e) {
+        p.testResults.push({ input: t.input, expectIncludes: t.expectIncludes,
+          out: 'error: ' + e.message, pass: false });
+      }
+    }
+    log('built', p.manifest.name + ' built, tests ' +
+      p.testResults.filter(t => t.pass).length + '/' + p.testResults.length,
+      { proposal: p.id });
+    return { proposal: publicProposal(p), diff: p.diff, testResults: p.testResults };
+  }
+
+  function approveRegistration(id) {
+    const p = findProposal(id);
+    if (p.stage !== 'built') throw new Error('proposal not built yet');
+    if (!p.testResults.every(t => t.pass)) {
+      throw new Error('tests failing; registration refused');
+    }
+    const tool = { manifest: { ...p.manifest, version: 1 }, code: p.code,
+      tests: p.tests, provenance: p.provenance, registeredAt: now() };
+    state.registry = state.registry.filter(t => t.manifest.name !== p.manifest.name);
+    state.registry.push(tool);
+    state.proposals = state.proposals.filter(x => x.id !== id);
+    log('registered', p.manifest.name + ' registered; callable next turn');
+    return tool;
+  }
+
+  function reject(id) {
+    const p = findProposal(id);
+    state.proposals = state.proposals.filter(x => x.id !== id);
+    log('rejected', p.manifest.name + ' rejected; nothing registered');
+  }
+
+  function retire(name) {
+    state.registry = state.registry.filter(t => t.manifest.name !== name);
+    log('retired', name + ' retired');
+  }
+
+  return { state, hear, approveScope, approveRegistration, reject, retire, log };
+}
+
+// ---- app.js ----
+// taciturn terminal: push-to-talk/text, proposal approval surface,
+// registry + episodic + audit panels. state persists in localstorage.
+
+
+
+
+const LS_KEY = 'metapoiesis.slice1.v1';
+const $ = id => document.getElementById(id);
+const settings = JSON.parse(localStorage.getItem(LS_KEY + '.settings') || '{}');
+
+function saveSettings() {
+  settings.brainMode = $('brain-mode').value;
+  settings.endpoint = $('brain-endpoint').value.trim();
+  settings.model = $('brain-model').value.trim();
+  settings.apiKey = $('brain-key').value;
+  settings.speak = $('speak').checked;
+  settings.signatures = $('signatures').checked;
+  localStorage.setItem(LS_KEY + '.settings', JSON.stringify(settings));
+}
+function loadSettings() {
+  $('brain-mode').value = settings.brainMode || 'fixture';
+  $('brain-endpoint').value = settings.endpoint || '';
+  $('brain-model').value = settings.model || '';
+  $('brain-key').value = settings.apiKey || '';
+  $('speak').checked = settings.speak !== false;
+  $('signatures').checked = settings.signatures !== false;
+}
+
+async function builder(need) {
+  saveSettings();
+  if (settings.brainMode === 'llm' && settings.endpoint && settings.model) {
+    try {
+      return await llmBuild(need, settings);
+    } catch (e) {
+      say('taciturn', '◇ brain endpoint failed (' + e.message + '); fixture brain proposing instead.');
+    }
+  }
+  return fixtureBuild(need);
+}
+
+const saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+const kernel = createKernel({ builder, initial: saved || undefined });
+function persist() {
+  localStorage.setItem(LS_KEY, JSON.stringify(kernel.state));
+}
+
+let audioCtx = null;
+function ensureAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function setState(name) {
+  const sig = SIGNATURES[name];
+  $('state-glyph').textContent = sig.glyph;
+  $('state-label').textContent = sig.label;
+  if ($('signatures').checked) {
+    try { playSignature(name, ensureAudio()); } catch {}
+  }
+}
+function speak(text) {
+  if (!$('speak').checked || !('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = 1.02;
+  speechSynthesis.speak(u);
+}
+function say(who, text) {
+  const div = document.createElement('div');
+  div.className = 'msg ' + who;
+  div.innerHTML = '<span class="who"></span><span class="body"></span>';
+  div.querySelector('.who').textContent = who === 'oz' ? 'oz' : 'taciturn';
+  div.querySelector('.body').textContent = text;
+  $('log').appendChild(div);
+  div.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function renderPanels() {
+  $('registry-count').textContent = kernel.state.registry.length;
+  $('registry').innerHTML = kernel.state.registry.length
+    ? kernel.state.registry.map(t =>
+        '<div class="tool"><strong>' + escapeHtml(t.manifest.name) + '</strong> v' +
+        t.manifest.version + ' · permission: ' + escapeHtml(t.manifest.permission) +
+        '<br>' + escapeHtml(t.manifest.description) +
+        '<br>triggers: ' + t.manifest.triggers.map(escapeHtml).join(', ') +
+        ' · built by ' + escapeHtml(t.provenance.builder) +
+        ' <button data-retire="' + escapeHtml(t.manifest.name) + '">retire</button></div>'
+      ).join('')
+    : '<p>nothing registered yet. tell taciturn a need.</p>';
+  $('episodic').textContent = kernel.state.episodic
+    .map(e => e.at + ' [' + e.kind + '] ' + e.text).join('\n') || '(empty)';
+  $('audit').textContent = kernel.state.audit
+    .map(a => a.at + ' ' + a.tool + ' ok=' + a.ok + ' input=' + a.input).join('\n') || '(no runs yet)';
+  document.querySelectorAll('[data-retire]').forEach(b =>
+    b.addEventListener('click', () => { kernel.retire(b.dataset.retire); persist(); renderPanels(); }));
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function renderProposal(proposal, built) {
+  const m = proposal.manifest;
+  let html = '<div class="proposal-card"><h2>◇ proposal: ' + escapeHtml(m.name) + '</h2>' +
+    '<p>' + escapeHtml(m.description) + '</p>' +
+    '<p>permission tier: <span class="perm">' + escapeHtml(m.permission) + '</span>' +
+    ' · triggers: ' + m.triggers.map(escapeHtml).join(', ') +
+    ' · proposed by ' + escapeHtml(proposal.provenance.builder) + '</p>';
+  if (!built) {
+    html += '<div class="row"><button class="primary" id="approve-scope">approve scope — build it</button>' +
+      '<button class="danger" id="reject">reject</button></div>';
+  } else {
+    html += '<h2>code diff</h2><pre class="diff">' + escapeHtml(built.diff) + '</pre>' +
+      '<h2>tests</h2>' + built.testResults.map(t =>
+        '<p class="' + (t.pass ? 'test-pass' : 'test-fail') + '">' +
+        (t.pass ? '✓ pass' : '✕ fail') + ' — input: ' + escapeHtml(t.input) +
+        '<br>output: ' + escapeHtml(t.out) + '</p>').join('') +
+      '<div class="row"><button class="primary" id="approve-register"' +
+      (built.testResults.every(t => t.pass) ? '' : ' disabled') +
+      '>approve — register tool</button>' +
+      '<button class="danger" id="reject">reject</button></div>';
+  }
+  html += '</div>';
+  $('proposal').innerHTML = html;
+  $('reject').addEventListener('click', () => {
+    kernel.reject(proposal.id);
+    $('proposal').innerHTML = '';
+    say('taciturn', 'rejected. nothing registered.');
+    setState('done'); persist(); renderPanels();
+  });
+  const scopeBtn = $('approve-scope');
+  if (scopeBtn) scopeBtn.addEventListener('click', async () => {
+    setState('thinking');
+    const b = await kernel.approveScope(proposal.id);
+    persist(); renderPanels();
+    renderProposal(proposal, b);
+    setState('proposal');
+    say('taciturn', 'built. diff and tests above — approve to register, reject to drop it.');
+  });
+  const regBtn = $('approve-register');
+  if (regBtn) regBtn.addEventListener('click', () => {
+    kernel.approveRegistration(proposal.id);
+    $('proposal').innerHTML = '';
+    const msg = '✓ registered: ' + m.name + '. callable next turn — try it.';
+    say('taciturn', msg); speak(msg);
+    setState('done'); persist(); renderPanels();
+  });
+}
+
+async function hear(text) {
+  if (!text.trim()) return;
+  say('oz', text);
+  setState('thinking');
+  try {
+    const r = await kernel.hear(text);
+    persist(); renderPanels();
+    if (r.kind === 'proposal') {
+      say('taciturn', r.text); speak(r.text);
+      renderProposal(r.proposal, null);
+      setState('proposal');
+    } else {
+      say('taciturn', (r.kind === 'error' ? '✕ ' : '✓ ') + r.text);
+      speak(r.text);
+      setState(r.kind === 'error' ? 'error' : 'done');
+    }
+  } catch (e) {
+    say('taciturn', '✕ ' + e.message);
+    setState('error');
+  }
+}
+
+$('text-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('text-input').value;
+  $('text-input').value = '';
+  hear(v);
+});
+
+// prosthetic speech recognition: given, labeled, demotion planned.
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const ptt = $('ptt');
+if (!Recognition) {
+  ptt.disabled = true;
+  ptt.textContent = '◉ push-to-talk unavailable here — text works';
+  $('prosthetic-note').textContent += ' (this browser exposes no speech recognition; owed device check on oz iphone.)';
+} else {
+  let rec = null;
+  const start = e => {
+    e.preventDefault();
+    ensureAudio();
+    rec = new Recognition();
+    rec.lang = 'en-US'; rec.interimResults = false;
+    rec.onresult = ev => hear(ev.results[0][0].transcript);
+    rec.onerror = ev => { say('taciturn', '✕ prosthetic ear error: ' + ev.error); setState('error'); };
+    rec.onend = () => ptt.classList.remove('recording');
+    ptt.classList.add('recording');
+    ptt.textContent = '◉ listening… release to send';
+    setState('listening');
+    rec.start();
+  };
+  const stop = () => {
+    ptt.textContent = '◉ hold to talk';
+    if (rec) { try { rec.stop(); } catch {} rec = null; }
+  };
+  ptt.addEventListener('pointerdown', start);
+  ptt.addEventListener('pointerup', stop);
+  ptt.addEventListener('pointerleave', stop);
+}
+
+$('reset').addEventListener('click', () => {
+  localStorage.removeItem(LS_KEY);
+  location.reload();
+});
+for (const id of ['brain-mode','brain-endpoint','brain-model','brain-key','speak','signatures']) {
+  $(id).addEventListener('change', saveSettings);
+}
+
+loadSettings();
+renderPanels();
+if (!kernel.state.episodic.length) {
+  say('taciturn', 'i am taciturn, in the soma. i have senses, primitives, and no tools yet. tell me a need and i will propose a tool — you approve scope, read the diff, see tests, then approve registration.');
+} else {
+  say('taciturn', 'back. registry holds ' + kernel.state.registry.length +
+    ' tool(s); episodic log has ' + kernel.state.episodic.length + ' entries. ask "what can you do".');
+}
+setState('listening');
+
+</script>
+</body>
+</html>

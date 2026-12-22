@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>metapoiesis — taciturn terminal</title>
+<meta name="description" content="stage 0 slice 1: a brain in a conceptual body building its own tools through an audio channel. push-to-talk, proposals, diffs, tests, registry.">
+<link rel="canonical" href="https://metapoiesis.dev.casuconsulto.click/">
+<meta property="og:title" content="metapoiesis — taciturn terminal">
+<meta property="og:description" content="stage 0 slice 1: a brain in a conceptual body building its own tools through an audio channel.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://metapoiesis.dev.casuconsulto.click/">
+<meta property="og:image" content="https://metapoiesis.dev.casuconsulto.click/assets/og.png">
+<meta property="og:image:alt" content="metapoiesis wordmark with overtone partials over a dark field">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="metapoiesis — taciturn terminal">
+<meta name="twitter:description" content="stage 0 slice 1: a brain in a conceptual body building its own tools through an audio channel.">
+<meta name="twitter:image" content="https://metapoiesis.dev.casuconsulto.click/assets/og.png">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#101418">
+<link rel="manifest" href="/assets/manifest.webmanifest">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header>
+  <h1>metapoiesis</h1>
+  <p class="sub">taciturn in the soma · stage 0 slice 1 · dev</p>
+  <p id="state" class="state" role="status"><span id="state-glyph">◉</span> <span id="state-label">listening</span></p>
+</header>
+
+<main>
+  <section aria-label="conversation">
+    <div id="log" class="log" aria-live="polite"></div>
+    <div id="proposal"></div>
+  </section>
+
+  <section class="talk" aria-label="talk">
+    <button id="ptt" type="button">◉ hold to talk</button>
+    <p class="prosthetic" id="prosthetic-note">prosthetic: browser speech recognition + speech synthesis are given, labeled, and scheduled for demotion as taciturn builds its own recognizers. text always works.</p>
+    <form id="text-form">
+      <label class="visually-hidden" for="text-input">say something to taciturn</label>
+      <input id="text-input" type="text" autocomplete="off" enterkeyhint="send"
+        placeholder="tell taciturn a need — e.g. log my cads">
+      <button type="submit">send</button>
+    </form>
+    <p class="hint">try: “log my cads” → approve scope → read the diff → tests → approve → then “log my cads craving 3 anxiety 2 depression 1 discontent 4”. or ask “what can you do”.</p>
+  </section>
+
+  <details class="panel" id="registry-panel">
+    <summary>tool registry <span class="badge" id="registry-count">0</span></summary>
+    <div id="registry"></div>
+  </details>
+
+  <details class="panel">
+    <summary>episodic log + audit</summary>
+    <h2>episodic log (append-only)</h2>
+    <div id="episodic" class="mono"></div>
+    <h2>audit of tool runs</h2>
+    <div id="audit" class="mono"></div>
+  </details>
+
+  <details class="panel">
+    <summary>settings</summary>
+    <label>brain
+      <select id="brain-mode">
+        <option value="fixture">fixture brain (deterministic, no endpoint)</option>
+        <option value="llm">openai-compatible endpoint (stored locally only)</option>
+      </select>
+    </label>
+    <label>endpoint base url <input id="brain-endpoint" type="url" placeholder="https://…/v1"></label>
+    <label>model <input id="brain-model" type="text" placeholder="model name"></label>
+    <label>api key (localstorage only, never sent anywhere except that endpoint)
+      <input id="brain-key" type="password" autocomplete="off"></label>
+    <label class="check"><input id="speak" type="checkbox" checked> speak replies (prosthetic speech synthesis)</label>
+    <label class="check"><input id="signatures" type="checkbox" checked> overtone signatures for state</label>
+    <button id="reset" type="button">reset soma (clear log, registry, stores)</button>
+  </details>
+</main>
+
+<footer>
+  <p>argot is emergent · overtone is the sound · tools run sandboxed, no network by default</p>
+</footer>
+<div class="under-dev">under development</div>
+<script type="module" src="/src/app.js"></script>
+</body>
+</html>
