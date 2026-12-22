@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "description": "a system that builds itself from scratch using solely an audio channel",
   "type": "module",
-  "scripts": { "test": "node --test tests/" },
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
   "casu": {
     "type": "static",
     "tier": "dev",
@@ -18,7 +20,7 @@
       "manifest_asset": "assets/manifest.webmanifest",
       "pwa": true,
       "identity": {
-        "title": "metapoiesis — taciturn terminal",
+        "title": "metapoiesis \u2014 taciturn terminal",
         "description": "stage 0 slice 1: a brain in a conceptual body building its own tools through an audio channel. push-to-talk, proposals, diffs, tests, registry.",
         "canonical_url": "https://metapoiesis.dev.casuconsulto.click/",
         "image": "https://metapoiesis.dev.casuconsulto.click/assets/og.png",
