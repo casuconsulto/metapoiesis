@@ -53,6 +53,11 @@ depression 1 discontent 4”. ask “what can you do” any time.
 prerequisites: Python 3 to serve it, Node.js for tests. no
 dependencies to install.
 
+- deploy: casu/driver only, never vercel (manifest in deploy-budget
+  `registry.json`): canonical `metapoiesis.casuconsulto.click`
+  (service channel, static) and dev `metapoiesis.dev.casuconsulto.click`.
+  success = driver token observed live at `/.deploy-token` + health checks.
+
 ```sh
 python3 -m http.server 8000   # then open http://localhost:8000/
                               # (mic/speech need https or localhost)
@@ -85,5 +90,5 @@ npm test                      # node --test tests/*.test.js
 - experimental: this is slice 1 of stage 0. the soma has no limbs
   yet — no tool can reach outside the browser, and that is by
   design until the permission story earns it.
-- deploys go through casu (the maintainer's infra/deploy tool) on
-  its dev channel; promotion beyond dev is the maintainer's call.
+- deploys go through casu (the maintainer's infra/deploy tool);
+  canonical and dev surfaces are listed under run / test above.
